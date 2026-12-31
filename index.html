@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090D16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="고수뷰" />
+  <meta property="og:title" content="고수뷰 (GOSUVIEW) · 오늘의 승부예측 챌린지" />
+  <meta property="og:description" content="2026.12.31 KBL·V-리그 4경기 핸디캡·언더/오버 4지선다 픽 체험판" />
+  <meta property="og:type" content="website" />
+  <title>고수뷰 (GOSUVIEW) - 스포츠 승부예측 챌린지</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#090D16',
+            card: '#121826',
+            cardSoft: '#161E2E',
+            line: '#1F2A3E',
+          },
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background-color: #05080F;
+      color: #F1F5F9;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-pb { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+    .safe-nav { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeInUp 0.22s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+  <!-- 모바일 프레임 컨테이너 (최대 430px) -->
+  <div id="app-shell" class="w-full max-w-[430px] min-h-screen bg-bg relative flex flex-col border-x border-line/60 shadow-2xl">
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-bg/90 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-[18px] h-[18px] text-slate-950" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V7l-9-5z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-[15px] tracking-tight text-white">고수뷰</span>
+            <span class="text-[10px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">GOSUVIEW</span>
+          </div>
+          <p class="text-[11px] text-slate-400">2026.12.31 · 체험판 (기기 내 저장)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="header-score-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-card border border-line text-xs font-bold text-amber-400 hover:border-amber-500/40 transition">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/></svg>
+          <span id="header-score">1,200P</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main id="main-content" class="flex-1 px-4 pt-3.5 safe-pb overflow-x-hidden"></main>
+
+    <!-- 하단 탭 네비게이션 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-bg/95 backdrop-blur-md border-t border-line px-2 pt-2 safe-nav">
+      <div class="grid grid-cols-4 gap-1" id="bottom-nav"></div>
+    </nav>
+
+    <!-- 3초 보상형 광고 시뮬레이션 모달 -->
+    <div id="ad-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-5">
+      <div class="w-full max-w-[360px] bg-card border border-line rounded-2xl p-5 shadow-2xl animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">AD · 보상형 광고 시뮬레이션</span>
+          <span id="ad-timer-badge" class="text-xs font-extrabold text-cyan-400 tabular-nums">3초 남음</span>
+        </div>
+        <div class="rounded-xl bg-gradient-to-br from-slate-800 via-cardSoft to-slate-900 border border-line p-5 text-center my-3">
+          <div class="w-12 h-12 rounded-2xl mx-auto mb-3 bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          </div>
+          <p id="ad-title" class="text-sm font-bold text-white mb-1">분석 리포트 여는 중...</p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">실제 출시 시 AdMob 보상형 광고가 노출되는 자리입니다.<br/>체험판에서는 3초 후 즉시 잠금이 해제됩니다.</p>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3">
+          <div id="ad-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-1000 ease-linear" style="width: 0%"></div>
+        </div>
+        <button id="ad-done-btn" type="button" disabled class="w-full py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-500 cursor-not-allowed transition">
+          잠시만 기다려주세요 (3)
+        </button>
+      </div>
+    </div>
+
+    <!-- 경량 안내 모달 (채널 링크 미리보기 / 초기화 확인) -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-5">
+      <div class="w-full max-w-[350px] bg-card border border-line rounded-2xl p-5 shadow-2xl animate-pop">
+        <h3 id="info-modal-title" class="text-base font-extrabold text-white mb-2">안내</h3>
+        <p id="info-modal-body" class="text-xs text-slate-300 leading-relaxed mb-4"></p>
+        <div id="info-modal-actions" class="flex gap-2"></div>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[380px] w-[calc(100%-32px)]">
+      <div id="toast-inner" class="rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl border flex items-center gap-2 justify-center text-center"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'gosuview_demo_20261231_v1';
+      const EVENT_DATE = '2026-12-31';
+
+      function getKstDateString() {
+        try {
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Seoul',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date());
+        } catch (e) {
+          const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+          return d.toISOString().slice(0, 10);
+        }
+      }
+
+      // 2026년 12월 31일 실제 4경기 데이터 (수원 KT vs 고양 소노 포함)
+      const MATCHES = [
+        {
+          id: 'kt-sono',
+          league: 'KBL',
+          leagueLabel: 'KBL',
+          tag: '오늘의 빅매치',
+          homeTeam: '수원 KT',
+          awayTeam: '고양 소노',
+          startTime: '19:00',
+          unit: 'point', // point | set
+          homeHandicap: -1.5,
+          uoLine: 171.5,
+          top10Dist: {
+            home_handicap: 42,
+            away_handicap: 18,
+            under: 14,
+            over: 26,
+          },
+          presets: {
+            home_handicap: { label: '홈 핸디 승', homeScore: 89, awayScore: 84 },
+            away_handicap: { label: '원정 핸디 승', homeScore: 82, awayScore: 85 },
+            under: { label: '언더', homeScore: 83, awayScore: 80 },
+            over: { label: '오버', homeScore: 92, awayScore: 88 },
+          },
+        },
+        {
+          id: 'kgc-samsung',
+          league: 'KBL',
+          leagueLabel: 'KBL',
+          tag: '농구영신',
+          homeTeam: '안양 정관장',
+          awayTeam: '서울 삼성',
+          startTime: '21:30',
+          unit: 'point',
+          homeHandicap: -2.5,
+          uoLine: 160.5,
+          top10Dist: {
+            home_handicap: 36,
+            away_handicap: 21,
+            under: 27,
+            over: 16,
+          },
+          presets: {
+            home_handicap: { label: '홈 핸디 승', homeScore: 84, awayScore: 77 },
+            away_handicap: { label: '원정 핸디 승', homeScore: 76, awayScore: 79 },
+            under: { label: '언더', homeScore: 78, awayScore: 74 },
+            over: { label: '오버', homeScore: 86, awayScore: 82 },
+          },
+        },
+        {
+          id: 'woori-hyundai',
+          league: 'V-리그',
+          leagueLabel: 'V-리그(남)',
+          tag: '세트 핸디',
+          homeTeam: '우리카드',
+          awayTeam: '현대캐피탈',
+          startTime: '19:00',
+          unit: 'set',
+          homeHandicap: 1.5,
+          uoLine: 186.5,
+          top10Dist: {
+            home_handicap: 29,
+            away_handicap: 31,
+            under: 15,
+            over: 25,
+          },
+          presets: {
+            home_handicap: { label: '홈 세트 승', homeSets: 2, awaySets: 3, homeScore: 95, awayScore: 99 },
+            away_handicap: { label: '원정 세트 승', homeSets: 0, awaySets: 3, homeScore: 68, awayScore: 76 },
+            under: { label: '언더', homeSets: 1, awaySets: 3, homeScore: 84, awayScore: 96 },
+            over: { label: '오버', homeSets: 3, awaySets: 2, homeScore: 103, awayScore: 98 },
+          },
+        },
+        {
+          id: 'hc-hipass',
+          league: 'V-리그',
+          leagueLabel: 'V-리그(여)',
+          tag: '세트 핸디',
+          homeTeam: '현대건설',
+          awayTeam: '한국도로공사',
+          startTime: '19:00',
+          unit: 'set',
+          homeHandicap: 1.5,
+          uoLine: 178.5,
+          top10Dist: {
+            home_handicap: 38,
+            away_handicap: 17,
+            under: 19,
+            over: 26,
+          },
+          presets: {
+            home_handicap: { label: '홈 세트 승', homeSets: 3, awaySets: 1, homeScore: 96, awayScore: 86 },
+            away_handicap: { label: '원정 세트 승', homeSets: 1, awaySets: 3, homeScore: 78, awayScore: 95 },
+            under: { label: '언더', homeSets: 0, awaySets: 3, homeScore: 65, awayScore: 76 },
+            over: { label: '오버', homeSets: 2, awaySets: 3, homeScore: 96, awayScore: 101 },
+          },
+        },
+      ];
+
+      const GURUS = [
+        {
+          id: 'guru-1',
+          nickname: '코트위의스나이퍼',
+          tier: 'master',
+          streak: 8,
+          hitRate: 74.2,
+          picksCount: 62,
+          matchId: 'kt-sono',
+          side: 'home_handicap',
+          analysis: '홈 리바운드 우위와 백코트 템포를 고려하면 -1.5 마핸 구간은 충분히 넘길 흐름으로 봅니다.',
+          youtube: '유튜브 · 코트위의스나이퍼TV',
+          threads: '스레드 · @court_sniper',
+        },
+        {
+          id: 'guru-2',
+          nickname: '데이터볼러KR',
+          tier: 'challenger',
+          streak: 11,
+          hitRate: 78.6,
+          picksCount: 84,
+          matchId: 'kgc-samsung',
+          side: 'under',
+          analysis: '농구영신 특유의 긴장감과 수비 집중도를 감안하면 160.5 기준 언더 접근이 안정적입니다.',
+          youtube: '유튜브 · 데이터볼러 분석실',
+          threads: '스레드 · @databaller_kr',
+        },
+        {
+          id: 'guru-3',
+          nickname: '배구읽는남자',
+          tier: 'master',
+          streak: 6,
+          hitRate: 71.0,
+          picksCount: 49,
+          matchId: 'woori-hyundai',
+          side: 'over',
+          analysis: '두 팀 모두 듀스 접전 빈도가 높아 4~5세트 장기전 흐름 속 186.5 오버를 우선 체크합니다.',
+          youtube: '유튜브 · 배구읽는남자',
+          threads: '스레드 · @volley_reader',
+        },
+        {
+          id: 'guru-4',
+          nickname: '라인트래커',
+          tier: 'diamond',
+          streak: 5,
+          hitRate: 68.5,
+          picksCount: 54,
+          matchId: 'hc-hipass',
+          side: 'home_handicap',
+          analysis: '홈 코트 블로킹 높이와 리시브 안정감을 반영해 +1.5 세트 핸디 쪽 우세 구간으로 판단합니다.',
+          youtube: null,
+          threads: null,
+        },
+      ];
+
+      const BASE_RANKINGS = [
+        { id: 'r1', nickname: '데이터볼러KR', tier: 'challenger', score: 3420, hitRate: 78.6, streak: 11, youtube: '유튜브 · 데이터볼러 분석실', threads: '@databaller_kr' },
+        { id: 'r2', nickname: '코트위의스나이퍼', tier: 'master', score: 2890, hitRate: 74.2, streak: 8, youtube: '유튜브 · 코트위의스나이퍼TV', threads: '@court_sniper' },
+        { id: 'r3', nickname: '배구읽는남자', tier: 'master', score: 2410, hitRate: 71.0, streak: 6, youtube: '유튜브 · 배구읽는남자', threads: '@volley_reader' },
+        { id: 'r4', nickname: '라인트래커', tier: 'diamond', score: 1940, hitRate: 68.5, streak: 5, youtube: null, threads: null },
+        { id: 'r5', nickname: '하드우드랩', tier: 'platinum', score: 1580, hitRate: 64.1, streak: 3, youtube: null, threads: null },
+        { id: 'r6', nickname: '수비지표매니아', tier: 'gold', score: 1320, hitRate: 61.5, streak: 2, youtube: null, threads: null },
+        { id: 'r7', nickname: '주말농구러', tier: 'silver', score: 920, hitRate: 56.0, streak: 1, youtube: null, threads: null },
+        { id: 'r8', nickname: '첫픽도전자', tier: 'bronze', score: 480, hitRate: 48.0, streak: 0, youtube: null, threads: null },
+      ];
+
+      const TIERS = {
+        bronze: { label: '브론즈', min: 0, cls: 'bg-orange-900/40 text-orange-300 border-orange-700/50', dot: '#EA580C' },
+        silver: { label: '실버', min: 600, cls: 'bg-slate-700/50 text-slate-200 border-slate-500/50', dot: '#CBD5E1' },
+        gold: { label: '골드', min: 1100, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40', dot: '#FBBF24' },
+        platinum: { label: '플래티넘', min: 1500, cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40', dot: '#22D3EE' },
+        diamond: { label: '다이아', min: 1900, cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40', dot: '#38BDF8' },
+        master: { label: '마스터', min: 2400, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', dot: '#34D399' },
+        challenger: { label: '챌린저', min: 3000, cls: 'bg-rose-500/15 text-rose-300 border-rose-500/40', dot: '#FB7185' },
+      };
+
+      function getTierByScore(score) {
+        if (score >= 3000) return 'challenger';
+        if (score >= 2400) return 'master';
+        if (score >= 1900) return 'diamond';
+        if (score >= 1500) return 'platinum';
+        if (score >= 1100) return 'gold';
+        if (score >= 600) return 'silver';
+        return 'bronze';
+      }
+
+      function formatLine(val) {
+        return val > 0 ? `+${val}` : `${val}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getChoiceLabel(match, side) {
+        const unitSuffix = match.unit === 'set' ? ' 세트' : '';
+        if (side === 'home_handicap') return `${match.homeTeam} ${formatLine(match.homeHandicap)}${unitSuffix}`;
+        if (side === 'away_handicap') return `${match.awayTeam} ${formatLine(-match.homeHandicap)}${unitSuffix}`;
+        if (side === 'under') return `${match.uoLine} 언더`;
+        if (side === 'over') return `${match.uoLine} 오버`;
+        return '-';
+      }
+
+      function getChoiceShort(side) {
+        if (side === 'home_handicap') return '홈 핸디';
+        if (side === 'away_handicap') return '원정 핸디';
+        if (side === 'under') return '언더';
+        if (side === 'over') return '오버';
+        return '-';
+      }
+
+      function defaultState() {
+        return {
+          tab: 'matches', // matches | gurus | ranking | profile
+          leagueFilter: '전체',
+          selectedDraft: {}, // matchId -> side
+          commentDraft: {}, // matchId -> text
+          picks: {}, // matchId -> { side, line, comment, submittedAt, status: pending|hit|miss|push|canceled }
+          unlockedDist: {}, // matchId -> true
+          unlockedGurus: {}, // guruId -> true
+          profile: {
+            nickname: '고수도전자',
+            score: 1200,
+            currentStreak: 3,
+            bestStreak: 4,
+            totalPicks: 10,
+            hitPicks: 6,
+            allKills: 0,
+            shieldActive: false,
+            shieldUsedDate: null,
+          },
+          scoresInput: {
+            'kt-sono': { homeScore: '', awayScore: '' },
+            'kgc-samsung': { homeScore: '', awayScore: '' },
+            'woori-hyundai': { homeSets: '', awaySets: '', homeScore: '', awayScore: '' },
+            'hc-hipass': { homeSets: '', awaySets: '', homeScore: '', awayScore: '' },
+          },
+          settled: false,
+          lastSettlementSummary: null,
+          testPanelOpen: false,
+          nbaNotiRequested: false,
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            scoresInput: { ...def.scoresInput, ...(parsed.scoresInput || {}) },
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let adInterval = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      function showToast(msg, tone = 'success') {
+        const el = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        const toneMap = {
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+          info: 'bg-slate-900/95 border-cyan-500/40 text-cyan-200',
+          warn: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+        };
+        inner.className = `rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xl border flex items-center gap-2 justify-center text-center animate-pop ${toneMap[tone] || toneMap.info}`;
+        inner.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function openInfoModal(title, bodyHtml, buttons) {
+        const modal = document.getElementById('info-modal');
+        document.getElementById('info-modal-title').textContent = title;
+        document.getElementById('info-modal-body').innerHTML = bodyHtml;
+        const actions = document.getElementById('info-modal-actions');
+        actions.innerHTML = '';
+        buttons.forEach((btn) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = btn.className || 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+          b.textContent = btn.label;
+          b.onclick = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (btn.onClick) btn.onClick();
+          };
+          actions.appendChild(b);
+        });
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function runRewardedAd(title, onComplete) {
+        const modal = document.getElementById('ad-modal');
+        const titleEl = document.getElementById('ad-title');
+        const badgeEl = document.getElementById('ad-timer-badge');
+        const barEl = document.getElementById('ad-progress-bar');
+        const btnEl = document.getElementById('ad-done-btn');
+
+        titleEl.textContent = title;
+        barEl.style.transition = 'none';
+        barEl.style.width = '0%';
+        void barEl.offsetWidth;
+        barEl.style.transition = 'width 3s linear';
+        barEl.style.width = '100%';
+
+        let remain = 3;
+        badgeEl.textContent = `${remain}초 남음`;
+        btnEl.disabled = true;
+        btnEl.className = 'w-full py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-500 cursor-not-allowed transition';
+        btnEl.textContent = `잠시만 기다려주세요 (${remain})`;
+        btnEl.onclick = null;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        clearInterval(adInterval);
+        adInterval = setInterval(() => {
+          remain -= 1;
+          if (remain > 0) {
+            badgeEl.textContent = `${remain}초 남음`;
+            btnEl.textContent = `잠시만 기다려주세요 (${remain})`;
+          } else {
+            clearInterval(adInterval);
+            badgeEl.textContent = '시청 완료';
+            btnEl.disabled = false;
+            btnEl.className = 'w-full py-2.5 rounded-xl text-sm font-extrabold bg-emerald-500 text-slate-950 hover:bg-emerald-400 cursor-pointer transition shadow-lg shadow-emerald-500/20';
+            btnEl.textContent = '결과 확인하기';
+            btnEl.onclick = () => {
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+              onComplete();
+            };
+          }
+        }, 1000);
+      }
+
+      // 정산 판정 로직
+      function evaluatePick(match, pickSide, sc) {
+        const hs = Number(sc.homeScore);
+        const as = Number(sc.awayScore);
+        if (pickSide === 'under' || pickSide === 'over') {
+          if (sc.homeScore === '' || sc.awayScore === '' || Number.isNaN(hs) || Number.isNaN(as)) return null;
+          const total = hs + as;
+          if (total === match.uoLine) return 'push';
+          if (pickSide === 'under') return total < match.uoLine ? 'hit' : 'miss';
+          return total > match.uoLine ? 'hit' : 'miss';
+        }
+        if (match.unit === 'set') {
+          const hSet = Number(sc.homeSets);
+          const aSet = Number(sc.awaySets);
+          if (sc.homeSets === '' || sc.awaySets === '' || Number.isNaN(hSet) || Number.isNaN(aSet)) return null;
+          const diff = hSet + match.homeHandicap - aSet;
+          if (diff === 0) return 'push';
+          if (pickSide === 'home_handicap') return diff > 0 ? 'hit' : 'miss';
+          return diff < 0 ? 'hit' : 'miss';
+        }
+        if (sc.homeScore === '' || sc.awayScore === '' || Number.isNaN(hs) || Number.isNaN(as)) return null;
+        const diff = hs + match.homeHandicap - as;
+        if (diff === 0) return 'push';
+        if (pickSide === 'home_handicap') return diff > 0 ? 'hit' : 'miss';
+        return diff < 0 ? 'hit' : 'miss';
+      }
+
+      function settleAllMatches() {
+        if (state.settled) {
+          showToast('이미 정산이 완료된 상태입니다. 다시 테스트하려면 정산 초기화를 눌러주세요.', 'warn');
+          return;
+        }
+        const pickedMatches = MATCHES.filter((m) => state.picks[m.id]);
+        if (pickedMatches.length === 0) {
+          showToast('먼저 최소 1경기 이상 픽을 제출해 주세요.', 'warn');
+          return;
+        }
+
+        // 점수 입력 여부 검증
+        for (const m of pickedMatches) {
+          const sc = state.scoresInput[m.id] || {};
+          const res = evaluatePick(m, state.picks[m.id].side, sc);
+          if (!res) {
+            showToast(`[${m.homeTeam} vs ${m.awayTeam}] 최종 점수를 입력하거나 프리셋을 눌러주세요.`, 'warn');
+            return;
+          }
+        }
+
+        let hits = 0;
+        let misses = 0;
+        let pushes = 0;
+        let shieldSaved = false;
+        let gainedPoints = 0;
+
+        MATCHES.forEach((m) => {
+          const p = state.picks[m.id];
+          if (!p) return;
+          const sc = state.scoresInput[m.id] || {};
+          const result = evaluatePick(m, p.side, sc);
+          p.status = result;
+          if (result === 'hit') {
+            hits += 1;
+            gainedPoints += 100;
+            state.profile.score += 100;
+            state.profile.hitPicks += 1;
+            state.profile.totalPicks += 1;
+            state.profile.currentStreak += 1;
+            if (state.profile.currentStreak > state.profile.bestStreak) {
+              state.profile.bestStreak = state.profile.currentStreak;
+            }
+          } else if (result === 'miss') {
+            misses += 1;
+            state.profile.totalPicks += 1;
+            if (state.profile.shieldActive) {
+              state.profile.shieldActive = false;
+              shieldSaved = true;
+            } else {
+              state.profile.currentStreak = 0;
+            }
+          } else if (result === 'push') {
+            pushes += 1;
+          }
+        });
+
+        let allKill = false;
+        if (pickedMatches.length === MATCHES.length && hits === MATCHES.length) {
+          allKill = true;
+          gainedPoints += 500;
+          state.profile.score += 500;
+          state.profile.allKills += 1;
+        }
+
+        state.settled = true;
+        state.lastSettlementSummary = {
+          hits,
+          misses,
+          pushes,
+          gainedPoints,
+          shieldSaved,
+          allKill,
+          pickedCount: pickedMatches.length,
+        };
+        saveState();
+        render();
+
+        if (allKill) {
+          showToast('4/4 올킬 달성! +500P 보너스 포함 총 +' + gainedPoints + 'P 획득!', 'success');
+        } else if (shieldSaved) {
+          showToast(`정산 완료! 연승 보호권이 발동돼 ${state.profile.currentStreak}연승을 지켰습니다.`, 'info');
+        } else {
+          showToast(`정산 완료! 적중 ${hits} / 미적중 ${misses} (+${gainedPoints}P)`, 'success');
+        }
+      }
+
+      function resetSettlementOnly() {
+        state = defaultState();
+        saveState();
+        render();
+        showToast('테스트 데이터가 초기 상태로 되돌아갔습니다.', 'info');
+      }
+
+      // 네비게이션 렌더링
+      function renderNav() {
+        const nav = document.getElementById('bottom-nav');
+        const items = [
+          {
+            id: 'matches',
+            label: '오늘의 경기',
+            icon: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+          },
+          {
+            id: 'gurus',
+            label: '고수 픽',
+            icon: '<path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"/>',
+          },
+          {
+            id: 'ranking',
+            label: '랭킹',
+            icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+          },
+          {
+            id: 'profile',
+            label: '내 정보',
+            icon: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+          },
+        ];
+
+        nav.innerHTML = items.map((item) => {
+          const active = state.tab === item.id;
+          return `
+            <button type="button" data-tab="${item.id}" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${active ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-500 hover:text-slate-300'}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '1.9'}" stroke-linecap="round" stroke-linejoin="round">${item.icon}</svg>
+              <span class="text-[10px] font-bold mt-1">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        nav.querySelectorAll('button[data-tab]').forEach((btn) => {
+          btn.onclick = () => {
+            state.tab = btn.dataset.tab;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+        });
+      }
+
+      // 탭 1: 오늘의 경기
+      function renderMatchesTab(container) {
+        const pickedCount = MATCHES.filter((m) => state.picks[m.id]).length;
+        const progressPct = Math.round((pickedCount / MATCHES.length) * 100);
+        const filters = ['전체', 'KBL', 'V-리그', 'NBA (오픈 예정)'];
+
+        const filterHtml = `
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-3">
+            ${filters.map((f) => {
+              const active = state.leagueFilter === f;
+              return `
+                <button type="button" data-filter="${f}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+                  active
+                    ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm shadow-emerald-500/30'
+                    : 'bg-card text-slate-300 border-line hover:border-slate-600'
+                }">${f}</button>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const summaryHtml = `
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-950/60 via-card to-cyan-950/40 border border-emerald-500/25 p-4 mb-3.5 animate-fade-up">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <p class="text-[11px] font-bold text-emerald-400 mb-0.5">오늘의 픽 챌린지 · 1경기 1픽</p>
+                <h1 class="text-[17px] font-extrabold text-white tracking-tight">마핸 · 플핸 · 언오버 택1</h1>
+              </div>
+              <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">4/4 올킬 +500P</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-300 mb-1.5">
+              <span>참여 현황 <strong class="text-white">${pickedCount} / ${MATCHES.length}경기</strong></span>
+              <span class="text-cyan-400 font-bold">적중 시 +100P · 연승 +1</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+        `;
+
+        let settlementBanner = '';
+        if (state.settled && state.lastSettlementSummary) {
+          const s = state.lastSettlementSummary;
+          settlementBanner = `
+            <div class="rounded-2xl border p-3.5 mb-3.5 animate-fade-up ${s.allKill ? 'bg-amber-500/10 border-amber-500/40' : 'bg-cyan-500/10 border-cyan-500/30'}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-extrabold ${s.allKill ? 'text-amber-300' : 'text-cyan-300'}">
+                  ${s.allKill ? '🎉 4/4 올킬 달성!' : '정산 결과 요약'}
+                </span>
+                <span class="text-xs font-extrabold text-white">+${s.gainedPoints.toLocaleString()}P</span>
+              </div>
+              <p class="text-[11px] text-slate-300">
+                적중 ${s.hits} · 미적중 ${s.misses}${s.pushes ? ` · 무효 ${s.pushes}` : ''}
+                ${s.shieldSaved ? ' · <strong class="text-emerald-300">연승 보호권 방어 성공!</strong>' : ''}
+              </p>
+            </div>
+          `;
+        }
+
+        let bodyHtml = '';
+        if (state.leagueFilter === 'NBA (오픈 예정)') {
+          bodyHtml = `
+            <div class="rounded-2xl bg-card border border-line p-6 text-center my-2 animate-fade-up">
+              <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/>
+                </svg>
+              </div>
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">확장 예정 리그</span>
+              <h2 class="text-base font-extrabold text-white mb-1.5">NBA 리그 곧 오픈!</h2>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                국내 리그(KBL · WKBL · V-리그) 운영을 안정화한 뒤,<br/>
+                오전 경기 타임라인으로 NBA 핸디캡 · 언더/오버도<br/>
+                바로 추가할 수 있게 DB 구조가 이미 준비되어 있습니다.
+              </p>
+              <button id="nba-noti-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition ${
+                state.nbaNotiRequested
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+                  : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
+              }">${state.nbaNotiRequested ? '오픈 알림 신청 완료 ✓' : '오픈 알림 받아보기'}</button>
+            </div>
+          `;
+        } else {
+          const list = MATCHES.filter((m) => state.leagueFilter === '전체' || m.league === state.leagueFilter);
+          bodyHtml = list.map((m) => renderMatchCard(m)).join('');
+        }
+
+        // 하단 관리자 정산 테스트 패널
+        const testPanelHtml = renderTestPanel();
+
+        container.innerHTML = `${summaryHtml}${settlementBanner}${filterHtml}<div class="space-y-3.5">${bodyHtml}</div>${testPanelHtml}`;
+
+        // 필터 이벤트
+        container.querySelectorAll('button[data-filter]').forEach((btn) => {
+          btn.onclick = () => {
+            state.leagueFilter = btn.dataset.filter;
+            saveState();
+            render();
+          };
+        });
+
+        const nbaBtn = document.getElementById('nba-noti-btn');
+        if (nbaBtn) {
+          nbaBtn.onclick = () => {
+            state.nbaNotiRequested = !state.nbaNotiRequested;
+            saveState();
+            render();
+            showToast(state.nbaNotiRequested ? 'NBA 오픈 알림 신청이 저장되었습니다.' : '오픈 알림 신청이 해제되었습니다.', 'info');
+          };
+        }
+
+        // 보기 선택 버튼
+        container.querySelectorAll('button[data-pick-side]').forEach((btn) => {
+          btn.onclick = () => {
+            const matchId = btn.dataset.matchId;
+            const side = btn.dataset.pickSide;
+            if (state.picks[matchId]) return;
+            state.selectedDraft[matchId] = side;
+            saveState();
+            render();
+          };
+        });
+
+        // 한 줄 분석 입력
+        container.querySelectorAll('input[data-comment-match]').forEach((inp) => {
+          inp.oninput = (e) => {
+            state.commentDraft[inp.dataset.commentMatch] = e.target.value;
+            saveState();
+          };
+        });
+
+        // 픽 제출 버튼
+        container.querySelectorAll('button[data-submit-match]').forEach((btn) => {
+          btn.onclick = () => {
+            const matchId = btn.dataset.submitMatch;
+            const side = state.selectedDraft[matchId];
+            if (!side) {
+              showToast('4가지 보기 중 하나를 먼저 선택해 주세요.', 'warn');
+              return;
+            }
+            const m = MATCHES.find((x) => x.id === matchId);
+            const lineVal = side === 'home_handicap'
+              ? m.homeHandicap
+              : side === 'away_handicap'
+                ? -m.homeHandicap
+                : m.uoLine;
+
+            state.picks[matchId] = {
+              side,
+              line: lineVal,
+              comment: (state.commentDraft[matchId] || '').trim(),
+              submittedAt: new Date().toISOString(),
+              status: 'pending',
+            };
+            delete state.selectedDraft[matchId];
+            saveState();
+            render();
+            showToast(`[${m.homeTeam} vs ${m.awayTeam}] 픽 제출 완료! (수정 불가 마감)`, 'success');
+          };
+        });
+
+        // 상위 10% 분포 보기 (광고 팝업 연동)
+        container.querySelectorAll('button[data-dist-match]').forEach((btn) => {
+          btn.onclick = () => {
+            const matchId = btn.dataset.distMatch;
+            const m = MATCHES.find((x) => x.id === matchId);
+            if (state.unlockedDist[matchId]) return;
+            runRewardedAd(`${m.homeTeam} vs ${m.awayTeam} 상위 10% 분포`, () => {
+              state.unlockedDist[matchId] = true;
+              saveState();
+              render();
+              showToast('상위 10% 유저 선택 분포가 공개되었습니다.', 'info');
+            });
+          };
+        });
+
+        // 테스트 패널 토글 및 입력 이벤트
+        const toggleBtn = document.getElementById('test-panel-toggle');
+        if (toggleBtn) {
+          toggleBtn.onclick = () => {
+            state.testPanelOpen = !state.testPanelOpen;
+            saveState();
+            render();
+          };
+        }
+
+        container.querySelectorAll('button[data-preset-match]').forEach((btn) => {
+          btn.onclick = () => {
+            const matchId = btn.dataset.presetMatch;
+            const presetKey = btn.dataset.presetKey;
+            const m = MATCHES.find((x) => x.id === matchId);
+            const p = m.presets[presetKey];
+            state.scoresInput[matchId] = {
+              homeScore: String(p.homeScore),
+              awayScore: String(p.awayScore),
+              ...(m.unit === 'set' ? { homeSets: String(p.homeSets), awaySets: String(p.awaySets) } : {}),
+            };
+            saveState();
+            render();
+          };
+        });
+
+        container.querySelectorAll('input[data-score-match]').forEach((inp) => {
+          inp.oninput = (e) => {
+            const mid = inp.dataset.scoreMatch;
+            const field = inp.dataset.scoreField;
+            if (!state.scoresInput[mid]) state.scoresInput[mid] = {};
+            state.scoresInput[mid][field] = e.target.value;
+            saveState();
+          };
+        });
+
+        const settleBtn = document.getElementById('run-settle-btn');
+        if (settleBtn) settleBtn.onclick = settleAllMatches;
+
+        const resetBtn = document.getElementById('reset-all-btn');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            openInfoModal(
+              '테스트 데이터 초기화',
+              '제출한 픽, 정산 결과, 광고 잠금 해제 기록을 모두 처음 상태로 되돌릴까요?',
+              [
+                { label: '취소', className: 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300' },
+                { label: '초기화', className: 'flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-rose-500 text-white', onClick: resetSettlementOnly },
+              ]
+            );
+          };
+        }
+      }
+
+      function renderMatchCard(m) {
+        const submitted = state.picks[m.id];
+        const draft = state.selectedDraft[m.id];
+        const unlocked = !!state.unlockedDist[m.id];
+        const unitLabel = m.unit === 'set' ? '세트' : '점';
+
+        let statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">픽 가능</span>';
+        if (submitted) {
+          if (submitted.status === 'hit') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">적중 +100P</span>';
+          else if (submitted.status === 'miss') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">미적중</span>';
+          else if (submitted.status === 'push') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-600/40 text-slate-200 border border-slate-500/40">무효(연승 유지)</span>';
+          else statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700/70 text-slate-200 border border-slate-500/40">수정 불가 (마감)</span>';
+        }
+
+        const options = [
+          { key: 'home_handicap', title: m.homeTeam, sub: `홈 ${m.unit === 'set' ? '세트 ' : ''}핸디`, val: `${formatLine(m.homeHandicap)}${m.unit === 'set' ? ' 세트' : ''}` },
+          { key: 'away_handicap', title: m.awayTeam, sub: `원정 ${m.unit === 'set' ? '세트 ' : ''}핸디`, val: `${formatLine(-m.homeHandicap)}${m.unit === 'set' ? ' 세트' : ''}` },
+          { key: 'under', title: '언더 (U)', sub: `총 ${m.unit === 'set' ? '득점' : '점수'} 기준`, val: `${m.uoLine} 미만` },
+          { key: 'over', title: '오버 (O)', sub: `총 ${m.unit === 'set' ? '득점' : '점수'} 기준`, val: `${m.uoLine} 초과` },
+        ];
+
+        const buttonsHtml = options.map((opt) => {
+          const isSubmittedPick = submitted && submitted.side === opt.key;
+          const isDraftPick = !submitted && draft === opt.key;
+          let cls = 'bg-bg border-line text-slate-200 hover:border-slate-500';
+          if (isSubmittedPick) {
+            if (submitted.status === 'hit') cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 ring-1 ring-emerald-400/50';
+            else if (submitted.status === 'miss') cls = 'bg-rose-500/15 border-rose-400 text-rose-200';
+            else cls = 'bg-cyan-500/15 border-cyan-400 text-cyan-100 ring-1 ring-cyan-400/40';
+          } else if (isDraftPick) {
+            cls = 'bg-emerald-500/15 border-emerald-400 text-white ring-1 ring-emerald-400/50';
+          } else if (submitted) {
+            cls = 'bg-bg/50 border-line/60 text-slate-500 opacity-60 cursor-not-allowed';
+          }
+
+          return `
+            <button type="button" data-match-id="${m.id}" data-pick-side="${opt.key}" ${submitted ? 'disabled' : ''} class="text-left rounded-xl border p-2.5 transition ${cls}">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span class="text-[10px] font-semibold opacity-75 truncate">${opt.sub}</span>
+                ${isSubmittedPick ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/15">내 픽</span>' : isDraftPick ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>' : ''}
+              </div>
+              <div class="text-[13px] font-extrabold truncate">${opt.title}</div>
+              <div class="text-[11px] font-bold mt-0.5 ${isSubmittedPick || isDraftPick ? 'text-emerald-300' : 'text-cyan-400'}">${opt.val}</div>
+            </button>
+          `;
+        }).join('');
+
+        const distHtml = unlocked
+          ? `
+            <div class="mt-3 pt-3 border-t border-line/80 animate-fade-up">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-cyan-300">상위 10% 유저 선택 분포 (체험 샘플)</span>
+                <span class="text-[10px] text-slate-500">공개 완료</span>
+              </div>
+              <div class="space-y-1.5">
+                ${[
+                  { k: 'home_handicap', label: `${m.homeTeam} ${formatLine(m.homeHandicap)}`, pct: m.top10Dist.home_handicap, color: 'bg-emerald-400' },
+                  { k: 'away_handicap', label: `${m.awayTeam} ${formatLine(-m.homeHandicap)}`, pct: m.top10Dist.away_handicap, color: 'bg-cyan-400' },
+                  { k: 'under', label: `${m.uoLine} 언더`, pct: m.top10Dist.under, color: 'bg-indigo-400' },
+                  { k: 'over', label: `${m.uoLine} 오버`, pct: m.top10Dist.over, color: 'bg-amber-400' },
+                ].map((d) => `
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-0.5">
+                      <span class="text-slate-300 font-medium">${d.label}</span>
+                      <span class="text-white font-bold tabular-nums">${d.pct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full ${d.color} rounded-full" style="width:${d.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : `
+            <button type="button" data-dist-match="${m.id}" class="mt-2.5 w-full py-2 rounded-xl border border-cyan-500/30 bg-cyan-500/5 hover:bg-cyan-500/10 text-[11px] font-bold text-cyan-300 flex items-center justify-center gap-1.5 transition">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+              광고 보고 상위 10% 유저 선택 분포 보기 (3초)
+            </button>
+          `;
+
+        const actionHtml = submitted
+          ? `
+            <div class="mt-3 rounded-xl bg-bg/80 border border-line px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] text-slate-300 font-semibold truncate">
+                  제출 완료: <span class="text-white font-extrabold">${getChoiceLabel(m, submitted.side)}</span>
+                </p>
+                ${submitted.comment ? `<p class="text-[10px] text-slate-400 truncate mt-0.5">“${escapeHtml(submitted.comment)}”</p>` : ''}
+              </div>
+              <span class="shrink-0 text-[10px] text-slate-500 font-semibold">수정 불가</span>
+            </div>
+          `
+          : `
+            <div class="mt-2.5 flex flex-col gap-2">
+              <input
+                type="text"
+                maxlength="120"
+                data-comment-match="${m.id}"
+                value="${escapeHtml(state.commentDraft[m.id] || '')}"
+                placeholder="한 줄 분석 메모 남기기 (선택)"
+                class="w-full px-3 py-2 rounded-xl bg-bg border border-line text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
+              />
+              <button type="button" data-submit-match="${m.id}" class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${
+                draft
+                  ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-md shadow-emerald-500/20'
+                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+              }">${draft ? `${getChoiceLabel(m, draft)} · 픽 제출하기` : '4개 중 1개를 선택해 주세요'}</button>
+            </div>
+          `;
+
+        return `
+          <article class="rounded-2xl bg-card border border-line p-4 animate-fade-up">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">${m.leagueLabel}</span>
+                <span class="text-[11px] font-bold text-slate-400 tabular-nums">${m.startTime}</span>
+                ${m.tag ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 truncate">${m.tag}</span>` : ''}
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="flex items-center justify-between bg-bg/70 border border-line/80 rounded-xl px-3 py-2.5 mb-3">
+              <div class="flex-1 min-w-0">
+                <span class="text-[10px] font-bold text-emerald-400 block mb-0.5">HOME</span>
+                <span class="text-[15px] font-extrabold text-white truncate block">${m.homeTeam}</span>
+              </div>
+              <div class="px-2 text-center shrink-0">
+                <span class="text-[10px] font-black text-slate-500">VS</span>
+                <span class="block text-[9px] text-slate-500 mt-0.5">기준 ${unitLabel}</span>
+              </div>
+              <div class="flex-1 min-w-0 text-right">
+                <span class="text-[10px] font-bold text-cyan-400 block mb-0.5">AWAY</span>
+                <span class="text-[15px] font-extrabold text-white truncate block">${m.awayTeam}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">${buttonsHtml}</div>
+            ${actionHtml}
+            ${distHtml}
+          </article>
+        `;
+      }
+
+      function renderTestPanel() {
+        const open = state.testPanelOpen;
+        const rowsHtml = MATCHES.map((m) => {
+          const sc = state.scoresInput[m.id] || {};
+          const p = state.picks[m.id];
+          const isVolley = m.unit === 'set';
+          return `
+            <div class="rounded-xl bg-bg border border-line p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white truncate">${m.homeTeam} vs ${m.awayTeam}</span>
+                <span class="text-[10px] font-bold shrink-0 ${p ? 'text-cyan-400' : 'text-slate-500'}">
+                  ${p ? `내 픽: ${getChoiceShort(p.side)}` : '미참여'}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${Object.entries(m.presets).map(([key, pr]) => `
+                  <button type="button" data-preset-match="${m.id}" data-preset-key="${key}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-cardSoft border border-line text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300 transition">${pr.label}</button>
+                `).join('')}
+              </div>
+              ${isVolley ? `
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                  <div class="flex items-center gap-1 bg-cardSoft rounded-lg px-2 py-1.5 border border-line">
+                    <span class="text-slate-400 shrink-0">세트</span>
+                    <input type="number" min="0" max="3" data-score-match="${m.id}" data-score-field="homeSets" value="${escapeHtml(sc.homeSets || '')}" placeholder="홈" class="w-full bg-transparent text-white font-bold text-center focus:outline-none tabular-nums" />
+                    <span class="text-slate-500">:</span>
+                    <input type="number" min="0" max="3" data-score-match="${m.id}" data-score-field="awaySets" value="${escapeHtml(sc.awaySets || '')}" placeholder="원정" class="w-full bg-transparent text-white font-bold text-center focus:outline-none tabular-nums" />
+                  </div>
+                  <div class="flex items-center gap-1 bg-cardSoft rounded-lg px-2 py-1.5 border border-line">
+                    <span class="text-slate-400 shrink-0">득점</span>
+                    <input type="number" min="0" data-score-match="${m.id}" data-score-field="homeScore" value="${escapeHtml(sc.homeScore || '')}" placeholder="홈" class="w-full bg-transparent text-white font-bold text-center focus:outline-none tabular-nums" />
+                    <span class="text-slate-500">:</span>
+                    <input type="number" min="0" data-score-match="${m.id}" data-score-field="awayScore" value="${escapeHtml(sc.awayScore || '')}" placeholder="원정" class="w-full bg-transparent text-white font-bold text-center focus:outline-none tabular-nums" />
+                  </div>
+                </div>
+              ` : `
+                <div class="flex items-center gap-2 bg-cardSoft rounded-lg px-2.5 py-1.5 border border-line text-[11px]">
+                  <span class="text-slate-400 shrink-0 font-semibold">${m.homeTeam}</span>
+                  <input type="number" min="0" data-score-match="${m.id}" data-score-field="homeScore" value="${escapeHtml(sc.homeScore || '')}" placeholder="점수" class="w-16 bg-bg border border-line rounded px-1.5 py-0.5 text-white font-bold text-center focus:outline-none tabular-nums" />
+                  <span class="text-slate-500 font-bold">VS</span>
+                  <input type="number" min="0" data-score-match="${m.id}" data-score-field="awayScore" value="${escapeHtml(sc.awayScore || '')}" placeholder="점수" class="w-16 bg-bg border border-line rounded px-1.5 py-0.5 text-white font-bold text-center focus:outline-none tabular-nums" />
+                  <span class="text-slate-400 shrink-0 font-semibold text-right flex-1 truncate">${m.awayTeam}</span>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="mt-5 rounded-2xl bg-card border border-dashed border-slate-600/80 overflow-hidden">
+            <button id="test-panel-toggle" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-cardSoft/60 transition">
+              <div>
+                <span class="text-[11px] font-extrabold text-amber-300 flex items-center gap-1.5">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  정산 테스트 패널 (관리자 시뮬레이션)
+                </span>
+                <p class="text-[10px] text-slate-400 mt-0.5">점수를 넣거나 프리셋을 눌러 점수·연승·보호권·랭킹 변동을 체험하세요.</p>
+              </div>
+              <span class="text-xs font-bold text-slate-400 shrink-0">${open ? '접기 ▲' : '열기 ▼'}</span>
+            </button>
+            ${open ? `
+              <div class="px-4 pb-4 space-y-2.5 border-t border-line/70 pt-3">
+                ${rowsHtml}
+                <div class="flex gap-2 pt-1">
+                  <button id="run-settle-btn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition">
+                    일괄 정산 실행
+                  </button>
+                  <button id="reset-all-btn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    초기화
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+        `;
+      }
+
+      // 탭 2: 고수 픽
+      function renderGurusTab(container) {
+        const cards = GURUS.map((g) => {
+          const m = MATCHES.find((x) => x.id === g.matchId);
+          const tier = TIERS[g.tier];
+          const unlocked = !!state.unlockedGurus[g.id];
+          return `
+            <article class="rounded-2xl bg-card border border-line p-4 animate-fade-up">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-sm font-extrabold text-white">${g.nickname}</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${tier.cls}">${tier.label}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400">
+                    최근 <strong class="text-amber-400">🔥 ${g.streak}연승</strong> · 적중률 <strong class="text-emerald-400">${g.hitRate}%</strong> (${g.picksCount}픽)
+                  </p>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 shrink-0">${m.leagueLabel}</span>
+              </div>
+
+              <div class="text-[11px] text-slate-400 mb-2 flex items-center justify-between">
+                <span>대상 경기: <strong class="text-slate-200">${m.homeTeam} vs ${m.awayTeam}</strong></span>
+                <span class="tabular-nums">${m.startTime}</span>
+              </div>
+
+              ${unlocked ? `
+                <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 animate-fade-up">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-bold text-emerald-300">고수 선택 픽</span>
+                    <span class="text-[11px] font-extrabold text-white">${getChoiceLabel(m, g.side)}</span>
+                  </div>
+                  <p class="text-xs text-slate-200 leading-relaxed mt-1.5">“${g.analysis}”</p>
+                </div>
+              ` : `
+                <div class="rounded-xl bg-bg border border-line p-3 relative overflow-hidden">
+                  <div class="blur-[5px] select-none pointer-events-none opacity-60">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>고수 선택 픽</span>
+                      <span>수원 KT -1.5 핸디</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">홈 원정 흐름과 최근 지표 기준 충분히 우세한 구간입니다.</p>
+                  </div>
+                  <div class="absolute inset-0 flex items-center justify-center bg-bg/40">
+                    <button type="button" data-unlock-guru="${g.id}" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/20 hover:bg-amber-400 transition flex items-center gap-1.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      광고 보고 픽·분석 보기 (3초)
+                    </button>
+                  </div>
+                </div>
+              `}
+            </article>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="rounded-2xl bg-card border border-line p-4 mb-3.5 animate-fade-up">
+            <h1 class="text-base font-extrabold text-white mb-1">오늘의 고수 픽</h1>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              상위 티어 유저의 2026.12.31 주목 픽과 한 줄 분석입니다. 체험판에서는 3초 광고 시청 후 열람됩니다.
+            </p>
+          </div>
+          <div class="space-y-3.5">${cards}</div>
+        `;
+
+        container.querySelectorAll('button[data-unlock-guru]').forEach((btn) => {
+          btn.onclick = () => {
+            const gid = btn.dataset.unlockGuru;
+            const g = GURUS.find((x) => x.id === gid);
+            runRewardedAd(`${g.nickname} 님의 분석 리포트 열람`, () => {
+              state.unlockedGurus[gid] = true;
+              saveState();
+              render();
+              showToast(`${g.nickname} 님의 픽과 한 줄 분석이 열렸습니다.`, 'success');
+            });
+          };
+        });
+      }
+
+      // 탭 3: 랭킹
+      function renderRankingTab(container) {
+        const myHitRate = state.profile.totalPicks > 0
+          ? ((state.profile.hitPicks / state.profile.totalPicks) * 100).toFixed(1)
+          : '0.0';
+        const myEntry = {
+          id: 'me',
+          nickname: `${state.profile.nickname} (나)`,
+          tier: getTierByScore(state.profile.score),
+          score: state.profile.score,
+          hitRate: Number(myHitRate),
+          streak: state.profile.currentStreak,
+          isMe: true,
+          youtube: null,
+          threads: null,
+        };
+
+        const ranked = [...BASE_RANKINGS, myEntry].sort((a, b) => b.score - a.score);
+        const myRank = ranked.findIndex((r) => r.isMe) + 1;
+
+        const tierGuideHtml = `
+          <div class="rounded-2xl bg-card border border-line p-4 mb-3.5 animate-fade-up">
+            <div class="flex items-center justify-between mb-2">
+              <h1 class="text-base font-extrabold text-white">티어 & 시즌 랭킹</h1>
+              <span class="text-xs font-extrabold text-emerald-400">내 순위 ${myRank}위</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">마스터 · 챌린저 달성 시 랭킹표에 본인 유튜브 / 스레드 채널 링크가 노출됩니다.</p>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${Object.entries(TIERS).map(([k, t]) => `
+                <div class="shrink-0 px-2.5 py-1.5 rounded-xl bg-bg border border-line text-center">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${t.cls}">${t.label}</span>
+                  <span class="block text-[9px] text-slate-400 mt-1 tabular-nums">${t.min.toLocaleString()}P+</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const listHtml = ranked.map((r, idx) => {
+          const rankNum = idx + 1;
+          const t = TIERS[r.tier];
+          const medal = rankNum === 1 ? '🥇' : rankNum === 2 ? '🥈' : rankNum === 3 ? '🥉' : `${rankNum}`;
+          const canPromo = r.tier === 'master' || r.tier === 'challenger';
+          return `
+            <div class="rounded-2xl border p-3.5 flex flex-col gap-2 transition ${
+              r.isMe ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-card border-line'
+            }">
+              <div class="flex items-center gap-3">
+                <div class="w-7 text-center font-extrabold text-sm ${rankNum <= 3 ? 'text-base' : 'text-slate-400'} tabular-nums">${medal}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[13px] font-extrabold ${r.isMe ? 'text-emerald-200' : 'text-white'} truncate">${escapeHtml(r.nickname)}</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${t.cls}">${t.label}</span>
+                  </div>
+                  <p class="text-[10px] text-slate-400 mt-0.5">적중률 ${r.hitRate.toFixed(1)}% · 현재 ${r.streak}연승</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-sm font-extrabold text-amber-400 tabular-nums">${r.score.toLocaleString()}P</span>
+                </div>
+              </div>
+              ${canPromo && (r.youtube || r.threads) ? `
+                <div class="flex gap-1.5 pl-10">
+                  ${r.youtube ? `<button type="button" data-channel-name="${escapeHtml(r.youtube)}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25 transition">유튜브 채널</button>` : ''}
+                  ${r.threads ? `<button type="button" data-channel-name="${escapeHtml(r.threads)}" class="px-2.5 py-1 rounded-lg bg-slate-700/60 border border-slate-600 text-[10px] font-bold text-slate-200 hover:bg-slate-600/60 transition">스레드</button>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `${tierGuideHtml}<div class="space-y-2.5 animate-fade-up">${listHtml}</div>`;
+
+        container.querySelectorAll('button[data-channel-name]').forEach((btn) => {
+          btn.onclick = () => {
+            openInfoModal(
+              '고수 채널 홍보 링크 (미리보기)',
+              `선택한 채널: <strong class="text-white">${escapeHtml(btn.dataset.channelName)}</strong><br/><br/>정식 버전에서는 마스터/챌린저 유저가 본인 유튜브·스레드 주소를 등록해 실제 링크로 연결할 수 있습니다.`,
+              [{ label: '확인', className: 'w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950' }]
+            );
+          };
+        });
+      }
+
+      // 탭 4: 내 정보
+      function renderProfileTab(container) {
+        const p = state.profile;
+        const myTierKey = getTierByScore(p.score);
+        const tier = TIERS[myTierKey];
+        const hitRate = p.totalPicks > 0 ? ((p.hitPicks / p.totalPicks) * 100).toFixed(1) : '0.0';
+        const todayKst = getKstDateString();
+        const usedToday = p.shieldUsedDate === todayKst;
+
+        const pickDotsHtml = MATCHES.map((m) => {
+          const pk = state.picks[m.id];
+          let dotCls = 'bg-slate-800 border-slate-700 text-slate-500';
+          let icon = '·';
+          if (pk) {
+            if (pk.status === 'hit') { dotCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-300'; icon = '✓'; }
+            else if (pk.status === 'miss') { dotCls = 'bg-rose-500/20 border-rose-400 text-rose-300'; icon = '×'; }
+            else if (pk.status === 'push') { dotCls = 'bg-slate-600/30 border-slate-400 text-slate-200'; icon = '-'; }
+            else { dotCls = 'bg-cyan-500/15 border-cyan-400/60 text-cyan-300'; icon = '●'; }
+          }
+          return `
+            <div class="rounded-lg border ${dotCls} px-2 py-1.5 text-center">
+              <div class="text-[11px] font-black">${icon}</div>
+              <div class="text-[9px] truncate mt-0.5">${m.homeTeam.split(' ')[0]}</div>
+            </div>
+          `;
+        }).join('');
+
+        let shieldBtnHtml = '';
+        if (p.shieldActive) {
+          shieldBtnHtml = `<div class="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-extrabold text-emerald-300 text-center">보호권 활성화 중 · 다음 미적중 1회 방어!</div>`;
+        } else if (usedToday) {
+          shieldBtnHtml = `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed">오늘 사용 완료 (내일 자정 KST 재충전)</button>`;
+        } else {
+          shieldBtnHtml = `<button id="shield-ad-btn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-extrabold hover:bg-cyan-400 transition shadow-md shadow-cyan-500/20">광고 보고 연승 보호권 켜기 (1일 1회 · 3초)</button>`;
+        }
+
+        container.innerHTML = `
+          <div class="space-y-3.5 animate-fade-up">
+            <!-- 프로필 카드 -->
+            <div class="rounded-2xl bg-card border border-line p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-cyan-500/30 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-base shrink-0">
+                    ${escapeHtml(p.nickname.slice(0, 1))}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h2 class="text-base font-extrabold text-white truncate">${escapeHtml(p.nickname)}</h2>
+                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${tier.cls}">${tier.label}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">보유 포인트 <strong class="text-amber-400 tabular-nums">${p.score.toLocaleString()}P</strong></p>
+                  </div>
+                </div>
+                <button id="edit-nick-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 hover:bg-slate-700 shrink-0">닉네임 변경</button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-bg border border-line p-2.5">
+                  <span class="text-[10px] text-slate-400 block">적중률</span>
+                  <span class="text-base font-extrabold text-emerald-400 tabular-nums">${hitRate}%</span>
+                  <span class="text-[9px] text-slate-500 block">${p.hitPicks}/${p.totalPicks}픽</span>
+                </div>
+                <div class="rounded-xl bg-bg border border-line p-2.5">
+                  <span class="text-[10px] text-slate-400 block">현재 연승</span>
+                  <span class="text-base font-extrabold text-amber-400 tabular-nums">${p.currentStreak}연승</span>
+                  <span class="text-[9px] text-slate-500 block">최고 ${p.bestStreak}연승</span>
+                </div>
+                <div class="rounded-xl bg-bg border border-line p-2.5">
+                  <span class="text-[10px] text-slate-400 block">올킬 횟수</span>
+                  <span class="text-base font-extrabold text-cyan-400 tabular-nums">${p.allKills}회</span>
+                  <span class="text-[9px] text-slate-500 block">하루 전승</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연승 보호권 카드 -->
+            <div class="rounded-2xl bg-card border border-line p-4">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    연승 보호권 (1일 1회)
+                  </h3>
+                  <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                    활성화 후 정산 시 미적중이 나와도 <strong class="text-slate-200">연승이 초기화되지 않고 유지</strong>됩니다. (적중 시 보호권은 차감되지 않습니다.)
+                  </p>
+                </div>
+              </div>
+              <div class="mt-3">${shieldBtnHtml}</div>
+            </div>
+
+            <!-- SNS 공유 카드 미리보기 -->
+            <div class="rounded-2xl bg-card border border-line p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-sm font-extrabold text-white">내 기록 SNS 공유 카드</h3>
+                <span class="text-[10px] text-slate-500">미리보기</span>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-[#0F1B2E] to-emerald-950/70 border border-emerald-500/30 p-4 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-black tracking-wider text-emerald-400">GOSUVIEW · 2026.12.31</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tier.cls}">${tier.label}</span>
+                </div>
+                <p class="text-lg font-extrabold text-white">${escapeHtml(p.nickname)}</p>
+                <div class="flex items-baseline gap-3 mt-1.5 mb-3">
+                  <span class="text-2xl font-black text-emerald-400 tabular-nums">${hitRate}%</span>
+                  <span class="text-xs font-bold text-amber-300">현재 ${p.currentStreak}연승</span>
+                  <span class="text-xs font-bold text-slate-300">${p.score.toLocaleString()}P</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 mb-2">${pickDotsHtml}</div>
+                <p class="text-[10px] text-slate-400 text-right">오늘의 4경기 분석 챌린지</p>
+              </div>
+              <button id="copy-share-btn" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition flex items-center justify-center gap-1.5">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                공유 문구 복사하기
+              </button>
+            </div>
+
+            <!-- 데이터 리셋 -->
+            <button id="profile-reset-btn" type="button" class="w-full py-2.5 rounded-xl border border-line text-[11px] font-bold text-slate-500 hover:text-rose-300 hover:border-rose-500/40 transition">
+              체험판 저장 데이터 전체 초기화
+            </button>
+          </div>
+        `;
+
+        const shieldBtn = document.getElementById('shield-ad-btn');
+        if (shieldBtn) {
+          shieldBtn.onclick = () => {
+            runRewardedAd('연승 보호권 활성화 (1일 1회)', () => {
+              state.profile.shieldActive = true;
+              state.profile.shieldUsedDate = getKstDateString();
+              saveState();
+              render();
+              showToast('연승 보호권이 활성화되었습니다! 다음 미적중 1회를 막아줍니다.', 'success');
+            });
+          };
+        }
+
+        const editBtn = document.getElementById('edit-nick-btn');
+        if (editBtn) {
+          editBtn.onclick = () => {
+            openInfoModal(
+              '닉네임 변경',
+              `<input id="nick-modal-input" type="text" maxlength="12" value="${escapeHtml(p.nickname)}" class="w-full px-3 py-2.5 rounded-xl bg-bg border border-line text-sm text-white font-bold focus:outline-none focus:border-emerald-500" placeholder="최대 12자" />`,
+              [
+                { label: '취소', className: 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300' },
+                {
+                  label: '저장',
+                  className: 'flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950',
+                  onClick: () => {
+                    const inp = document.getElementById('nick-modal-input');
+                    const val = (inp ? inp.value : '').trim();
+                    if (!val) {
+                      showToast('닉네임을 1자 이상 입력해 주세요.', 'warn');
+                      return;
+                    }
+                    state.profile.nickname = val;
+                    saveState();
+                    render();
+                    showToast('닉네임이 변경되었습니다.', 'success');
+                  },
+                },
+              ]
+            );
+          };
+        }
+
+        const copyBtn = document.getElementById('copy-share-btn');
+        if (copyBtn) {
+          copyBtn.onclick = async () => {
+            const pickedSummary = MATCHES.map((m) => {
+              const pk = state.picks[m.id];
+              return `- ${m.homeTeam} vs ${m.awayTeam}: ${pk ? getChoiceLabel(m, pk.side) : '미선택'}`;
+            }).join('\n');
+            const text = `[고수뷰 GOSUVIEW · ${EVENT_DATE}]\n${p.nickname} (${tier.label}) | 적중률 ${hitRate}% | 현재 ${p.currentStreak}연승 | ${p.score.toLocaleString()}P\n\n오늘의 4경기 픽\n${pickedSummary}`;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+              }
+              showToast('공유 문구가 복사되었습니다! 카톡·스레드에 붙여넣어 보세요.', 'success');
+            } catch (e) {
+              showToast('복사에 실패했습니다. 브라우저 권한을 확인해 주세요.', 'error');
+            }
+          };
+        }
+
+        const profileResetBtn = document.getElementById('profile-reset-btn');
+        if (profileResetBtn) {
+          profileResetBtn.onclick = () => {
+            openInfoModal(
+              '전체 초기화',
+              '이 기기에 저장된 픽, 연승 보호권, 랭킹 점수를 모두 처음 상태로 되돌릴까요?',
+              [
+                { label: '취소', className: 'flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300' },
+                { label: '초기화', className: 'flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-rose-500 text-white', onClick: resetSettlementOnly },
+              ]
+            );
+          };
+        }
+      }
+
+      function render() {
+        document.getElementById('header-score').textContent = `${state.profile.score.toLocaleString()}P`;
+        renderNav();
+        const main = document.getElementById('main-content');
+        if (state.tab === 'matches') renderMatchesTab(main);
+        else if (state.tab === 'gurus') renderGurusTab(main);
+        else if (state.tab === 'ranking') renderRankingTab(main);
+        else renderProfileTab(main);
+      }
+
+      document.getElementById('header-score-btn').onclick = () => {
+        state.tab = 'ranking';
+        saveState();
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
